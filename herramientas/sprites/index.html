@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Editor de sprites</title>
+    <style>
+      * { box-sizing: border-box }
+      body { margin: 0; min-height: 100vh; background: #020617; color: #cbd5e1; font: 13px system-ui, sans-serif; display: grid; grid-template-columns: 190px 1fr 280px; gap: 14px; padding: 14px }
+      h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #64748b; margin: 16px 0 6px }
+      h2:first-child { margin-top: 0 }
+      button, input, textarea { font: inherit; color: inherit; background: #0f172a; border: 1px solid #334155; border-radius: 4px; padding: 4px 8px }
+      button { cursor: pointer }
+      button:hover { border-color: #64748b }
+      button.activa { border-color: #fde047; color: #fde047 }
+      .botones { display: flex; flex-wrap: wrap; gap: 4px; align-items: center }
+      #paleta { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px }
+      .color { aspect-ratio: 1; border-radius: 3px; border: 2px solid transparent; cursor: pointer; padding: 0 }
+      .color.activa { border-color: #fff; outline: 1px solid #000 }
+      .transparente { background: repeating-conic-gradient(#334155 0 25%, #1e293b 0 50%) 0 0 / 10px 10px }
+      main { display: grid; grid-template-rows: auto 1fr auto; gap: 10px; min-width: 0 }
+      #zona { display: grid; place-items: center; overflow: auto }
+      #rejilla { image-rendering: pixelated; cursor: crosshair; touch-action: none; background: repeating-conic-gradient(#1e293b 0 25%, #0f172a 0 50%) 0 0 / 20px 20px }
+      #fotogramas { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px }
+      .fotograma { border: 2px solid #334155; border-radius: 4px; cursor: pointer; image-rendering: pixelated; background: repeating-conic-gradient(#1e293b 0 25%, #0f172a 0 50%) 0 0 / 8px 8px; width: 56px; height: 56px; flex: none }
+      .fotograma.activa { border-color: #fde047 }
+      #vista { width: 100%; border-radius: 6px; image-rendering: pixelated }
+      textarea { width: 100%; height: 200px; font: 11px ui-monospace, monospace; resize: vertical }
+      label { display: flex; gap: 6px; align-items: center }
+      .ayuda { color: #64748b; font-size: 12px; line-height: 1.5 }
+      kbd { border: 1px solid #334155; border-radius: 3px; padding: 0 3px }
+    </style>
+  </head>
+  <body>
+    <aside>
+      <h2>Herramientas</h2>
+      <div class="botones" id="herramientas">
+        <button data-herramienta="lapiz" title="B">Lápiz</button>
+        <button data-herramienta="borrador" title="E">Borrador</button>
+        <button data-herramienta="relleno" title="G">Relleno</button>
+        <button data-herramienta="cuentagotas" title="I">Cuentagotas</button>
+      </div>
+      <label style="margin-top: 8px"><input type="checkbox" id="espejo" /> Espejo horizontal (M)</label>
+      <label><input type="checkbox" id="cebolla" checked /> Ver fotograma anterior (O)</label>
+      <h2>Colores</h2>
+      <div id="paleta"></div>
+      <div class="botones" style="margin-top: 6px">
+        <input type="color" id="nuevo-color" value="#ff8800" style="width: 40px; padding: 0" />
+        <button id="anadir-color">Añadir</button>
+      </div>
+      <h2>Tamaño</h2>
+      <div class="botones">
+        <input id="ancho" type="number" min="4" max="64" style="width: 56px" /> ×
+        <input id="alto" type="number" min="4" max="64" style="width: 56px" />
+      </div>
+      <div class="botones" style="margin-top: 6px">
+        <button id="voltear-h" title="Voltea el fotograma">⇋ Voltear</button>
+        <button id="limpiar">Limpiar</button>
+      </div>
+      <p class="ayuda">
+        Clic derecho: borrar<br />
+        <kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd><br />
+        <kbd>←</kbd> <kbd>→</kbd> cambiar de fotograma
+      </p>
+    </aside>
+
+    <main>
+      <div class="botones">
+        <strong>Fotogramas</strong>
+        <button id="nuevo-fotograma">+ Nuevo</button>
+        <button id="duplicar">Duplicar</button>
+        <button id="borrar-fotograma">Borrar</button>
+        <button id="mover-izq">◀</button>
+        <button id="mover-der">▶</button>
+      </div>
+      <div id="zona"><canvas id="rejilla"></canvas></div>
+      <div id="fotogramas"></div>
+    </main>
+
+    <aside>
+      <h2>Animación (en el motor)</h2>
+      <canvas id="vista"></canvas>
+      <div class="botones" style="margin-top: 6px">
+        <label>fps <input id="fps" type="range" min="1" max="24" style="width: 90px" /> <span id="v-fps"></span></label>
+        <button id="fondo-vista">Fondo</button>
+      </div>
+      <h2>Exportar</h2>
+      <div class="botones">
+        <button id="copiar">Copiar código</button>
+        <button id="png">PNG</button>
+        <button id="hoja">Hoja PNG</button>
+        <button id="importar" title="Lee un SPRITE pegado en el cuadro">Importar</button>
+      </div>
+      <textarea id="codigo" spellcheck="false" style="margin-top: 6px"></textarea>
+      <p class="ayuda">El código trae los datos y la función <code>pintarSprite</code> para usarlo en <code>dibujo</code>. Para editar uno ya hecho, pega su <code>SPRITE</code> en el cuadro y pulsa «Importar».</p>
+    </aside>
+
+    <script type="module" src="./editor.js"></script>
+  </body>
+</html>

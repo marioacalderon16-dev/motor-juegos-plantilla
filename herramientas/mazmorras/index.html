@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Generador de mazmorras</title>
+    <style>
+      * { box-sizing: border-box }
+      body { margin: 0; min-height: 100vh; background: #020617; color: #cbd5e1; font: 13px system-ui, sans-serif; display: grid; grid-template-columns: 250px minmax(0, 1fr) 260px; gap: 14px; padding: 14px }
+      h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #64748b; margin: 16px 0 6px }
+      h2:first-child { margin-top: 0 }
+      button, input, textarea { font: inherit; color: inherit; background: #0f172a; border: 1px solid #334155; border-radius: 4px; padding: 3px 6px }
+      button { cursor: pointer }
+      button:hover { border-color: #64748b }
+      button.activa { border-color: #fde047; color: #fde047 }
+      .botones { display: flex; flex-wrap: wrap; gap: 4px; align-items: center }
+      .control { display: grid; grid-template-columns: 90px 1fr 30px; gap: 6px; align-items: center; margin-bottom: 4px }
+      .control output { text-align: right; color: #fde047; font-variant-numeric: tabular-nums }
+      input[type=range] { accent-color: #fde047; padding: 0; min-width: 0 }
+      #semilla { flex: 1; min-width: 0 }
+      label { display: flex; gap: 6px; align-items: center; margin-bottom: 4px }
+      #vista { width: 100%; max-height: calc(100vh - 28px); object-fit: contain; display: block; border-radius: 6px; background: #000 }
+      textarea { width: 100%; height: 260px; font: 10px ui-monospace, monospace; resize: vertical; line-height: 1.15 }
+      .ayuda { color: #64748b; font-size: 12px; line-height: 1.5 }
+      #aviso { color: #4ade80 }
+    </style>
+  </head>
+  <body>
+    <aside>
+      <h2>Semilla</h2>
+      <div class="botones">
+        <input id="semilla" spellcheck="false" />
+        <button id="otra" title="Semilla al azar">🎲</button>
+      </div>
+      <div id="opciones"></div>
+      <h2>Vista</h2>
+      <label><input type="checkbox" id="conLuces" checked /> Oscuridad y antorchas</label>
+    </aside>
+
+    <main><canvas id="vista"></canvas></main>
+
+    <aside>
+      <h2>Usar</h2>
+      <div class="botones">
+        <button id="guardar">Guardar para las herramientas</button>
+      </div>
+      <p class="ayuda">Sustituye el mapa del editor de mapas y las luces del diseñador de luces, así el taller de juego la usa. <span id="aviso"></span></p>
+      <p class="ayuda" id="resumen"></p>
+      <h2>Código</h2>
+      <div class="botones" style="margin-bottom: 6px"><button id="copiar">Copiar código</button></div>
+      <textarea id="codigo" spellcheck="false" readonly></textarea>
+    </aside>
+    <script type="module" src="./editor.js"></script>
+  </body>
+</html>

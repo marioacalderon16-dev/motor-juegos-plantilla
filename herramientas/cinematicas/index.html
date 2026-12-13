@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Editor de cinemáticas</title>
+    <style>
+      * { box-sizing: border-box }
+      body { margin: 0; min-height: 100vh; background: #020617; color: #cbd5e1; font: 13px system-ui, sans-serif; display: grid; grid-template-columns: minmax(0, 1fr) 560px; gap: 14px; padding: 14px }
+      h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #64748b; margin: 16px 0 6px }
+      h2:first-child { margin-top: 0 }
+      button, input, textarea, select { font: inherit; color: inherit; background: #0f172a; border: 1px solid #334155; border-radius: 4px; padding: 3px 6px }
+      button { cursor: pointer }
+      button:hover { border-color: #64748b }
+      .botones { display: flex; flex-wrap: wrap; gap: 4px; align-items: center }
+      input[type=number] { width: 64px }
+      input[type=color] { padding: 0; width: 30px; height: 24px }
+      #pasos { display: grid; gap: 4px; margin-top: 8px }
+      .paso { display: grid; grid-template-columns: 22px 48px 104px 1fr auto; gap: 6px; align-items: start; padding: 5px 6px; border: 1px solid #1e293b; border-radius: 5px; cursor: pointer }
+      .paso.elegido { border-color: #fde047 }
+      .paso.sonando { background: #1e293b }
+      .paso.junto { margin-left: 18px; border-style: dashed }
+      .paso .n { color: #64748b; text-align: right; padding-top: 4px }
+      .paso .t { color: #94a3b8; font-variant-numeric: tabular-nums; padding-top: 4px; font-size: 12px }
+      .campos { display: flex; flex-wrap: wrap; gap: 6px; align-items: center }
+      .campos label { display: flex; gap: 4px; align-items: center; color: #64748b }
+      .campos textarea { width: 100%; min-width: 240px; height: 44px; resize: vertical }
+      .campos input[data-k=texto] { min-width: 220px }
+      .acciones { display: flex; gap: 2px }
+      .acciones button { padding: 2px 6px }
+      #vista { width: 100%; border-radius: 6px; display: block; cursor: crosshair }
+      .actor { display: grid; grid-template-columns: 1fr 30px 30px 30px 56px 56px auto auto auto; gap: 4px; align-items: center; margin-bottom: 4px }
+      .actor input[type=number] { width: 100% }
+      textarea.codigo { width: 100%; height: 180px; font: 11px ui-monospace, monospace; resize: vertical }
+      .ayuda { color: #64748b; font-size: 12px; line-height: 1.5 }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="botones">
+        <select id="tipo-nuevo"></select>
+        <button id="anadir">+ Paso</button>
+        <span style="flex: 1"></span>
+        <span id="total" class="ayuda"></span>
+        <button id="deshacer" title="Ctrl+Z">Deshacer</button>
+        <button id="ejemplo">Ejemplo</button>
+        <button id="vaciar">Vaciar</button>
+      </div>
+      <div id="pasos"></div>
+      <p class="ayuda">Clic en un paso: la vista muestra cómo está la escena justo antes. Con el paso de andar o mover elegido, un clic en la vista coloca su destino. «junto» hace que el paso no espere y arranque con el siguiente.</p>
+    </main>
+
+    <aside>
+      <canvas id="vista"></canvas>
+      <div class="botones" style="margin: 8px 0">
+        <button id="reproducir">▶ Desde el principio</button>
+        <button id="reproducir-aqui">▶ Desde este paso</button>
+        <button id="parar">■ Parar</button>
+      </div>
+      <h2>Actores <button id="mas-actor" style="margin-left: 6px">+ Actor</button></h2>
+      <div class="actor ayuda"><span>Nombre</span><span>Ropa</span><span>Pelo</span><span>Piel</span><span>x</span><span>y</span><span>Visible</span><span>Mira</span><span></span></div>
+      <div id="actores"></div>
+      <h2>Fondo</h2>
+      <div class="botones">
+        Cielo <input type="color" id="cielo0" /><input type="color" id="cielo1" />
+        Suelo <input type="color" id="suelo" />
+        Horizonte <input type="range" id="horizonte" min="0.3" max="1" step="0.01" />
+      </div>
+      <h2>Código</h2>
+      <div class="botones" style="margin-bottom: 6px">
+        <button id="copiar">Copiar código</button>
+        <button id="importar">Importar</button>
+      </div>
+      <textarea id="codigo" class="codigo" spellcheck="false"></textarea>
+    </aside>
+    <script type="module" src="./editor.js"></script>
+  </body>
+</html>

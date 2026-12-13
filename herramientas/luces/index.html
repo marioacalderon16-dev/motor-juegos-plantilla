@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Diseñador de luces</title>
+    <style>
+      * { box-sizing: border-box }
+      body { margin: 0; min-height: 100vh; background: #020617; color: #cbd5e1; font: 13px system-ui, sans-serif; display: grid; grid-template-columns: 190px minmax(0, 1fr) 300px; gap: 14px; padding: 14px }
+      h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #64748b; margin: 16px 0 6px }
+      h2:first-child { margin-top: 0 }
+      button, input, textarea, select { font: inherit; color: inherit; background: #0f172a; border: 1px solid #334155; border-radius: 4px; padding: 4px 8px }
+      button { cursor: pointer }
+      button:hover { border-color: #64748b }
+      button.activa { border-color: #fde047; color: #fde047 }
+      .botones { display: flex; flex-wrap: wrap; gap: 4px; align-items: center }
+      #zona canvas { width: 100%; max-height: calc(100vh - 28px); object-fit: contain; display: block; border-radius: 6px; cursor: crosshair; touch-action: none }
+      .control { display: grid; grid-template-columns: 76px 1fr 40px; gap: 6px; align-items: center; margin-bottom: 6px }
+      .control output { text-align: right; font-variant-numeric: tabular-nums; color: #fde047 }
+      input[type=range] { padding: 0; accent-color: #fde047 }
+      input[type=color] { padding: 0; width: 36px; height: 24px }
+      textarea { width: 100%; height: 220px; font: 11px ui-monospace, monospace; resize: vertical }
+      .ayuda { color: #64748b; font-size: 12px; line-height: 1.5 }
+      kbd { border: 1px solid #334155; border-radius: 3px; padding: 0 3px }
+      #sin-eleccion { color: #64748b }
+    </style>
+  </head>
+  <body>
+    <aside>
+      <h2>Tipo de luz</h2>
+      <div class="botones" id="tipos"></div>
+      <h2>Mapa</h2>
+      <div class="botones">
+        <button id="mapa-muestra">Muestra</button>
+        <button id="mapa-editor" title="El último mapa del editor de mapas">Del editor</button>
+      </div>
+      <h2>Vista</h2>
+      <div class="botones">
+        <button id="antorcha" title="Una luz sigue al ratón">Héroe con antorcha</button>
+        <button id="marcas" class="activa">Marcas</button>
+      </div>
+      <p class="ayuda" style="margin-top: 16px">
+        Clic en vacío: nueva luz<br />
+        Clic en una luz: elegir, arrastrar para mover<br />
+        <kbd>Supr</kbd> o clic derecho: borrar<br />
+        <kbd>Ctrl</kbd>+<kbd>Z</kbd> deshacer
+      </p>
+    </aside>
+
+    <main id="zona"></main>
+
+    <aside>
+      <h2>Ambiente</h2>
+      <div class="control"><label for="oscuridad">Oscuridad</label><input id="oscuridad" type="range" min="0" max="1" step="0.01" /><output id="v-oscuridad"></output></div>
+      <div class="botones">Color de la oscuridad <input type="color" id="color-oscuridad" /></div>
+      <h2>Luz elegida</h2>
+      <div id="sin-eleccion">Ninguna: haz clic en una luz.</div>
+      <div id="eleccion" hidden>
+        <div class="control"><label for="radio">Radio</label><input id="radio" type="range" min="10" max="400" step="1" /><output id="v-radio"></output></div>
+        <div class="control"><label for="intensidad">Intensidad</label><input id="intensidad" type="range" min="0" max="1" step="0.01" /><output id="v-intensidad"></output></div>
+        <div class="control"><label for="parpadeo">Parpadeo</label><input id="parpadeo" type="range" min="0" max="1" step="0.01" /><output id="v-parpadeo"></output></div>
+        <div class="botones"><label><input type="checkbox" id="con-color" /> Color</label> <input type="color" id="color" /> <span style="flex: 1"></span><button id="borrar">Borrar</button></div>
+      </div>
+      <h2>Código</h2>
+      <div class="botones" style="margin-bottom: 6px">
+        <button id="copiar">Copiar código</button>
+        <button id="importar">Importar</button>
+        <button id="vaciar">Vaciar</button>
+      </div>
+      <textarea id="codigo" spellcheck="false"></textarea>
+    </aside>
+    <script type="module" src="./editor.js"></script>
+  </body>
+</html>

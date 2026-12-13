@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Diseñador de sonidos</title>
+    <style>
+      * { box-sizing: border-box }
+      body { margin: 0; min-height: 100vh; background: #020617; color: #cbd5e1; font: 13px system-ui, sans-serif; display: grid; grid-template-columns: 200px 1fr 300px; gap: 14px; padding: 14px }
+      h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #64748b; margin: 16px 0 6px }
+      h2:first-child { margin-top: 0 }
+      button, input, textarea { font: inherit; color: inherit; background: #0f172a; border: 1px solid #334155; border-radius: 4px; padding: 4px 8px }
+      button { cursor: pointer }
+      button:hover { border-color: #64748b }
+      button.activa { border-color: #fde047; color: #fde047 }
+      .botones { display: flex; flex-wrap: wrap; gap: 4px }
+      .control { display: grid; grid-template-columns: 90px 1fr 70px; gap: 8px; align-items: center; margin-bottom: 8px }
+      .control output { text-align: right; font-variant-numeric: tabular-nums; color: #fde047 }
+      input[type=range] { padding: 0; accent-color: #fde047 }
+      canvas { width: 100%; background: #000; border-radius: 6px; display: block }
+      #reproducir { font-size: 16px; padding: 8px 18px; border-color: #4ade80; color: #4ade80 }
+      #mios { display: grid; gap: 4px }
+      .mio { display: grid; grid-template-columns: 1fr auto auto; gap: 4px }
+      .mio button:first-child { text-align: left }
+      textarea { width: 100%; height: 240px; font: 12px ui-monospace, monospace; resize: vertical }
+      .ayuda { color: #64748b; font-size: 12px; line-height: 1.5 }
+      kbd { border: 1px solid #334155; border-radius: 3px; padding: 0 3px }
+    </style>
+  </head>
+  <body>
+    <aside>
+      <h2>Generar</h2>
+      <div class="botones" id="generadores"></div>
+      <div class="botones" style="margin-top: 6px">
+        <button id="aleatorio">Aleatorio</button>
+        <button id="mutar">Mutar</button>
+      </div>
+      <h2>Del motor</h2>
+      <div class="botones" id="incluidos"></div>
+      <p class="ayuda" style="margin-top: 16px">
+        <kbd>Espacio</kbd> reproducir<br />
+        Cada cambio suena solo
+      </p>
+    </aside>
+
+    <main>
+      <canvas id="lienzo"></canvas>
+      <div style="display: flex; gap: 10px; align-items: center; margin: 12px 0">
+        <button id="reproducir">▶ Reproducir</button>
+        <div class="botones" id="ondas"></div>
+      </div>
+      <div class="control"><label for="desde">Frecuencia inicial</label><input id="desde" type="range" min="0" max="1" step="0.001" /><output id="v-desde"></output></div>
+      <div class="control"><label for="hasta">Frecuencia final</label><input id="hasta" type="range" min="0" max="1" step="0.001" /><output id="v-hasta"></output></div>
+      <div class="control"><label for="duracion">Duración</label><input id="duracion" type="range" min="0.02" max="1.5" step="0.01" /><output id="v-duracion"></output></div>
+      <div class="control"><label for="volumen">Volumen</label><input id="volumen" type="range" min="0.02" max="0.6" step="0.01" /><output id="v-volumen"></output></div>
+    </main>
+
+    <aside>
+      <h2>Mis sonidos</h2>
+      <div style="display: flex; gap: 4px">
+        <input id="nombre" placeholder="nombre (p. ej. pisada)" style="flex: 1; min-width: 0" />
+        <button id="guardar">Guardar</button>
+      </div>
+      <div id="mios" style="margin-top: 8px"></div>
+      <h2>Código para el juego</h2>
+      <div class="botones" style="margin-bottom: 6px"><button id="copiar">Copiar</button></div>
+      <textarea id="codigo" spellcheck="false" readonly></textarea>
+    </aside>
+
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

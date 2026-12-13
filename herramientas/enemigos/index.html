@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Diseñador de enemigos</title>
+    <style>
+      * { box-sizing: border-box }
+      body { margin: 0; min-height: 100vh; background: #020617; color: #cbd5e1; font: 13px system-ui, sans-serif; display: grid; grid-template-columns: 260px minmax(0, 1fr) 260px; gap: 14px; padding: 14px }
+      h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #64748b; margin: 14px 0 6px }
+      h2:first-child { margin-top: 0 }
+      button, input, select, textarea { font: inherit; color: inherit; background: #0f172a; border: 1px solid #334155; border-radius: 4px; padding: 3px 6px }
+      button { cursor: pointer }
+      button:hover { border-color: #64748b }
+      button.activa { border-color: #fde047; color: #fde047 }
+      .botones { display: flex; flex-wrap: wrap; gap: 4px; align-items: center }
+      .control { display: grid; grid-template-columns: 96px 1fr 38px; gap: 6px; align-items: center; margin-bottom: 4px }
+      .control output { text-align: right; color: #fde047; font-variant-numeric: tabular-nums }
+      .control select, .control input[type=color] { grid-column: 2 / 4; width: 100%; min-width: 0 }
+      input[type=color] { padding: 0; height: 22px }
+      input[type=range] { accent-color: #fde047; padding: 0; min-width: 0 }
+      label { display: flex; gap: 6px; align-items: center; margin-bottom: 4px }
+      #tipos { display: grid; gap: 3px }
+      #tipos div { padding: 3px 6px; border: 1px solid #1e293b; border-radius: 4px; cursor: pointer; display: flex; gap: 6px; align-items: center }
+      #tipos div.elegido { border-color: #fde047 }
+      #tipos i { width: 10px; height: 10px; border-radius: 2px; display: inline-block }
+      #nombre { width: 100% }
+      #vista { width: 100%; max-height: calc(100vh - 60px); object-fit: contain; display: block; border-radius: 6px; background: #000 }
+      textarea { width: 100%; height: 200px; font: 11px ui-monospace, monospace; resize: vertical }
+      .ayuda { color: #64748b; font-size: 12px; line-height: 1.5 }
+      kbd { border: 1px solid #334155; border-radius: 3px; padding: 0 3px }
+    </style>
+  </head>
+  <body>
+    <aside>
+      <h2>Tipos</h2>
+      <div id="tipos"></div>
+      <div class="botones" style="margin-top: 6px">
+        <button id="nuevo">Nuevo</button>
+        <button id="duplicar">Duplicar</button>
+        <button id="borrar">Borrar</button>
+      </div>
+      <h2>Nombre</h2>
+      <input id="nombre" spellcheck="false" />
+      <div id="parametros"></div>
+    </aside>
+
+    <main>
+      <canvas id="vista"></canvas>
+      <p class="ayuda" style="margin-top: 8px"><kbd>←↑↓→</kbd> o <kbd>WASD</kbd> mover · <kbd>R</kbd> reiniciar la arena. El cono es lo que ve cada enemigo: gris patrulla, amarillo alerta, rojo caza, azul busca.</p>
+    </main>
+
+    <aside>
+      <h2>Arena</h2>
+      <label><input type="radio" name="poblar" value="uno" checked /> Solo el tipo elegido</label>
+      <label><input type="radio" name="poblar" value="todos" /> Todos los tipos mezclados</label>
+      <label><input type="checkbox" id="conos" checked /> Conos de visión</label>
+      <label><input type="checkbox" id="rutas" checked /> Rutas</label>
+      <label><input type="checkbox" id="invisible" /> Héroe invisible</label>
+      <div class="botones"><button id="reiniciar">Reiniciar (R)</button><button id="otraArena">Otra arena</button></div>
+      <h2>Medidas</h2>
+      <p class="ayuda" id="medidas"></p>
+      <h2>Código</h2>
+      <div class="botones" style="margin-bottom: 6px"><button id="copiar">Copiar código</button><button id="importar">Importar</button></div>
+      <textarea id="codigo" spellcheck="false"></textarea>
+    </aside>
+    <script type="module" src="./editor.js"></script>
+  </body>
+</html>

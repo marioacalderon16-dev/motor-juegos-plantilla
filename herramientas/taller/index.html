@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Taller de juego</title>
+    <style>
+      * { box-sizing: border-box }
+      body { margin: 0; min-height: 100vh; background: #020617; color: #cbd5e1; font: 13px system-ui, sans-serif; display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 14px; padding: 14px }
+      h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #64748b; margin: 16px 0 6px }
+      h2:first-child { margin-top: 0 }
+      ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px }
+      li { display: flex; justify-content: space-between; gap: 8px; padding: 4px 6px; border: 1px solid #1e293b; border-radius: 4px }
+      li span { color: #64748b }
+      li.propia { border-color: #4ade8055 }
+      li.propia span { color: #4ade80 }
+      a { color: #cbd5e1 }
+      #juego { width: 100%; max-height: calc(100vh - 28px); object-fit: contain; display: block; border-radius: 6px; background: #000 }
+      .ayuda { color: #64748b; font-size: 12px; line-height: 1.6 }
+      kbd { border: 1px solid #334155; border-radius: 3px; padding: 0 3px }
+    </style>
+  </head>
+  <body>
+    <aside>
+      <h2>Hecho con</h2>
+      <ul id="fuentes"></ul>
+      <p class="ayuda">En verde, lo que guardaste en cada herramienta; lo demás es una muestra. Cambia algo en una herramienta y recarga esta página.</p>
+      <h2>Controles</h2>
+      <p class="ayuda">
+        <kbd>←↑↓→</kbd> o <kbd>WASD</kbd> moverse<br />
+        <kbd>Espacio</kbd> o <kbd>J</kbd> atacar<br />
+        <kbd>E</kbd> abrir o mirar<br />
+        <kbd>P</kbd> pausa · <kbd>R</kbd> reiniciar al acabar
+      </p>
+    </aside>
+    <main><canvas id="juego"></canvas></main>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

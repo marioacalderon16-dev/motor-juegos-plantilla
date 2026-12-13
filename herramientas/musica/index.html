@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Compositor de música</title>
+    <style>
+      * { box-sizing: border-box }
+      body { margin: 0; min-height: 100vh; background: #020617; color: #cbd5e1; font: 13px system-ui, sans-serif; display: grid; grid-template-columns: 220px minmax(0, 1fr) 280px; gap: 14px; padding: 14px }
+      h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #64748b; margin: 16px 0 6px }
+      h2:first-child { margin-top: 0 }
+      button, input, select, textarea { font: inherit; color: inherit; background: #0f172a; border: 1px solid #334155; border-radius: 4px; padding: 3px 6px }
+      button { cursor: pointer }
+      button:hover { border-color: #64748b }
+      button.activa { border-color: #fde047; color: #fde047 }
+      .botones { display: flex; flex-wrap: wrap; gap: 4px; align-items: center }
+      .campo { display: grid; grid-template-columns: 80px 1fr; gap: 6px; align-items: center; margin-bottom: 5px }
+      .campo span { color: #64748b }
+      .campo input, .campo select { width: 100%; min-width: 0 }
+      input[type=range] { accent-color: #fde047; padding: 0 }
+      #pistas { display: grid; gap: 3px }
+      #pistas div { padding: 4px 6px; border: 1px solid #1e293b; border-radius: 4px; cursor: pointer; display: flex; justify-content: space-between; align-items: center }
+      #pistas div.elegida { border-color: #fde047 }
+      #pistas span { color: #64748b; font-size: 11px }
+      #rollo { overflow: auto; max-height: calc(100vh - 80px); border-radius: 6px; background: #0b1120 }
+      #rejilla { display: block; cursor: crosshair }
+      textarea { width: 100%; height: 220px; font: 11px ui-monospace, monospace; resize: vertical }
+      .ayuda { color: #64748b; font-size: 12px; line-height: 1.5 }
+    </style>
+  </head>
+  <body>
+    <aside>
+      <div class="botones">
+        <button id="tocar">▶ Tocar</button>
+        <button id="limpiar">Vaciar pista</button>
+      </div>
+      <h2>Canción</h2>
+      <label class="campo"><span>Tempo</span><input type="number" id="bpm" min="40" max="240" /></label>
+      <label class="campo"><span>Pasos</span><select id="pasos"><option>16</option><option>32</option><option>64</option></select></label>
+      <h2>Pistas</h2>
+      <div id="pistas"></div>
+      <h2>Pista elegida</h2>
+      <label class="campo"><span>Instrumento</span><select id="instrumento"><option>square</option><option>triangle</option><option>sawtooth</option><option>sine</option></select></label>
+      <label class="campo"><span>Volumen</span><input type="range" id="volumen" min="0" max="0.6" step="0.01" /></label>
+      <label class="campo"><span>Escala</span><select id="escala"><option value="">todas las notas</option><option value="mayor">do mayor</option><option value="menor">la menor</option><option value="penta">pentatónica</option></select></label>
+      <p class="ayuda">Clic para poner o quitar una nota; arrastra a la derecha para alargarla. Clic derecho borra. Las filas fuera de la escala salen más oscuras.</p>
+    </aside>
+
+    <main id="rollo"><canvas id="rejilla"></canvas></main>
+
+    <aside>
+      <h2>Código</h2>
+      <div class="botones" style="margin-bottom: 6px">
+        <button id="copiar">Copiar código</button>
+        <button id="importar">Importar</button>
+        <button id="ejemplo">Ejemplo</button>
+      </div>
+      <textarea id="codigo" spellcheck="false"></textarea>
+    </aside>
+    <script type="module" src="./editor.js"></script>
+  </body>
+</html>

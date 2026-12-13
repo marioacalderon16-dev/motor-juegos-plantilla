@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Editor de partículas</title>
+    <style>
+      * { box-sizing: border-box }
+      body { margin: 0; min-height: 100vh; background: #020617; color: #cbd5e1; font: 13px system-ui, sans-serif; display: grid; grid-template-columns: 180px 1fr 300px; gap: 14px; padding: 14px }
+      h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #64748b; margin: 16px 0 6px }
+      h2:first-child { margin-top: 0 }
+      button, input, textarea, select { font: inherit; color: inherit; background: #0f172a; border: 1px solid #334155; border-radius: 4px; padding: 4px 8px }
+      button { cursor: pointer }
+      button:hover { border-color: #64748b }
+      button.activa { border-color: #fde047; color: #fde047 }
+      .botones { display: flex; flex-wrap: wrap; gap: 4px; align-items: center }
+      main { min-width: 0 }
+      #vista { width: 100%; border-radius: 6px; display: block; cursor: crosshair; touch-action: none }
+      #controles { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 24px; margin-top: 12px }
+      .control { display: grid; grid-template-columns: 110px 1fr 48px; gap: 8px; align-items: center }
+      .control output { text-align: right; font-variant-numeric: tabular-nums; color: #fde047 }
+      input[type=range] { padding: 0; accent-color: #fde047 }
+      input[type=color] { padding: 0; width: 36px; height: 24px }
+      #mios { display: grid; gap: 4px }
+      .mio { display: grid; grid-template-columns: 1fr auto; gap: 4px }
+      .mio button:first-child { text-align: left }
+      textarea { width: 100%; height: 260px; font: 11px ui-monospace, monospace; resize: vertical }
+      .ayuda { color: #64748b; font-size: 12px; line-height: 1.5 }
+      kbd { border: 1px solid #334155; border-radius: 3px; padding: 0 3px }
+    </style>
+  </head>
+  <body>
+    <aside>
+      <h2>Recetas</h2>
+      <div class="botones" id="recetas"></div>
+      <div class="botones" style="margin-top: 6px">
+        <button id="aleatorio">Aleatorio</button>
+        <button id="mutar">Mutar</button>
+      </div>
+      <h2>Vista</h2>
+      <div class="botones">
+        <button id="fondo">Fondo</button>
+        <button id="mover" title="El emisor se mueve en círculo">Mover</button>
+      </div>
+      <p class="ayuda" style="margin-top: 16px">
+        Arrastra para mover el emisor<br />
+        <kbd>Espacio</kbd> o clic: ráfaga<br />
+        <span id="cuenta"></span>
+      </p>
+    </aside>
+
+    <main>
+      <canvas id="vista"></canvas>
+      <div class="botones" style="margin-top: 12px">
+        <span>Forma</span><select id="forma"><option value="circulo">Círculo</option><option value="cuadrado">Cuadrado</option><option value="chispa">Chispa</option></select>
+        <span>Mezcla</span><select id="mezcla"><option value="normal">Normal</option><option value="suma">Suma (brillo)</option></select>
+        <span>Color</span><input type="color" id="color0" /><span>→</span><input type="color" id="color1" />
+      </div>
+      <div id="controles"></div>
+    </main>
+
+    <aside>
+      <h2>Mis efectos</h2>
+      <div style="display: flex; gap: 4px">
+        <input id="nombre" placeholder="nombre" style="flex: 1; min-width: 0" />
+        <button id="guardar">Guardar</button>
+      </div>
+      <div id="mios" style="margin-top: 6px"></div>
+      <h2>Código</h2>
+      <div class="botones" style="margin-bottom: 6px">
+        <button id="copiar">Copiar código</button>
+        <button id="importar">Importar</button>
+      </div>
+      <textarea id="codigo" spellcheck="false"></textarea>
+    </aside>
+    <script type="module" src="./editor.js"></script>
+  </body>
+</html>

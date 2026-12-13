@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Plantilla</title>
+    <style>
+      body { margin: 0; min-height: 100vh; background: #020617; color: #cbd5e1; font: 15px system-ui, sans-serif; display: grid; place-items: center }
+      main { width: min(640px, 92vw) }
+      h1 { margin: 0 0 4px; color: #f8fafc }
+      h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: #64748b; margin: 28px 0 8px }
+      a { color: #fde047; text-decoration: none }
+      a:hover { text-decoration: underline }
+      .jugar { display: inline-block; margin-top: 16px; padding: 10px 18px; border: 1px solid #fde047; border-radius: 6px; font-weight: 600 }
+      ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px }
+      li span { color: #64748b; font-size: 13px }
+      p { color: #94a3b8; margin: 0 }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1 id="titulo">Plantilla</h1>
+      <p>El juego está en <code>juego/</code>; el motor en <code>motor/</code>; las herramientas en <code>herramientas/</code>. Ver LEEME.md.</p>
+      <a class="jugar" href="juego/">Jugar</a>
+      <h2>Herramientas</h2>
+      <ul>
+        <li><a href="herramientas/editor-mapas/">Editor de mapas</a> <span>→ juego/datos/mapa.js</span></li>
+        <li><a href="herramientas/mazmorras/">Generador de mazmorras</a> <span>→ juego/datos/mapa.js</span></li>
+        <li><a href="herramientas/sprites/">Editor de sprites</a></li>
+        <li><a href="herramientas/colisiones/">Editor de colisiones</a></li>
+        <li><a href="herramientas/luces/">Diseñador de luces</a></li>
+        <li><a href="herramientas/particulas/">Editor de partículas</a></li>
+        <li><a href="herramientas/sonidos/">Diseñador de sonidos</a></li>
+        <li><a href="herramientas/musica/">Compositor de música</a></li>
+        <li><a href="herramientas/dialogos/">Editor de diálogos</a></li>
+        <li><a href="herramientas/cinematicas/">Editor de cinemáticas</a></li>
+        <li><a href="herramientas/interfaz/">Editor de interfaz</a></li>
+        <li><a href="herramientas/controles/">Banco de controles</a></li>
+        <li><a href="herramientas/enemigos/">Diseñador de enemigos</a> <span>→ juego/datos/enemigos.js</span></li>
+        <li><a href="herramientas/camara/">Editor de cámara</a> <span>→ juego/datos/camara.js</span></li>
+        <li><a href="herramientas/curvas/">Editor de curvas</a></li>
+        <li><a href="herramientas/taller/">Taller de juego</a></li>
+        <li><a href="herramientas/rendimiento/">Pruebas de rendimiento</a></li>
+      </ul>
+    </main>
+  </body>
+</html>

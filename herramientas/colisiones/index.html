@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Editor de colisiones</title>
+    <style>
+      * { box-sizing: border-box }
+      body { margin: 0; min-height: 100vh; background: #020617; color: #cbd5e1; font: 13px system-ui, sans-serif; display: grid; grid-template-columns: 180px minmax(0, 1fr) 300px; gap: 14px; padding: 14px }
+      h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #64748b; margin: 16px 0 6px }
+      h2:first-child { margin-top: 0 }
+      button, input, textarea { font: inherit; color: inherit; background: #0f172a; border: 1px solid #334155; border-radius: 4px; padding: 4px 8px }
+      button { cursor: pointer }
+      button:hover { border-color: #64748b }
+      button.activa { border-color: #fde047; color: #fde047 }
+      .botones { display: flex; flex-wrap: wrap; gap: 4px; align-items: center }
+      .tipo { display: flex; gap: 6px; align-items: center; width: 100% }
+      .tipo i { width: 12px; height: 12px; border-radius: 2px; display: inline-block }
+      main { min-width: 0; display: grid; grid-template-rows: 1fr auto; gap: 10px }
+      #zona { display: grid; place-items: center; overflow: auto }
+      #lienzo { cursor: crosshair; image-rendering: pixelated; touch-action: none }
+      #fotogramas { display: flex; gap: 6px; overflow-x: auto }
+      .fotograma { width: 56px; height: 56px; flex: none; border: 2px solid #334155; border-radius: 4px; cursor: pointer; image-rendering: pixelated; background: #0b1120 }
+      .fotograma.activa { border-color: #fde047 }
+      #vista { width: 100%; border-radius: 6px; display: block }
+      textarea { width: 100%; height: 200px; font: 11px ui-monospace, monospace; resize: vertical }
+      .ayuda { color: #64748b; font-size: 12px; line-height: 1.5 }
+      kbd { border: 1px solid #334155; border-radius: 3px; padding: 0 3px }
+      #caja-elegida { font: 12px ui-monospace, monospace; color: #94a3b8; min-height: 18px }
+    </style>
+  </head>
+  <body>
+    <aside>
+      <h2>Caja</h2>
+      <div class="botones" id="tipos" style="flex-direction: column; align-items: stretch"></div>
+      <div id="caja-elegida" style="margin-top: 8px"></div>
+      <h2>Fotograma</h2>
+      <div class="botones">
+        <button id="del-anterior" title="Copia las cajas del fotograma anterior">Del anterior</button>
+        <button id="a-todos" title="Copia las cajas de este fotograma a todos">A todos</button>
+        <button id="limpiar">Limpiar</button>
+      </div>
+      <h2>Sprite</h2>
+      <div class="botones">
+        <button id="sprite-muestra">Muestra</button>
+        <button id="sprite-editor" title="El último sprite del editor de sprites">Del editor</button>
+      </div>
+      <p class="ayuda" style="margin-top: 16px">
+        Arrastra en vacío: caja nueva<br />
+        Arrastra una caja: moverla<br />
+        Esquinas: cambiar tamaño<br />
+        <kbd>Supr</kbd> o clic derecho: borrar<br />
+        <kbd>←</kbd> <kbd>→</kbd> fotogramas · <kbd>Ctrl</kbd>+<kbd>Z</kbd>
+      </p>
+    </aside>
+
+    <main>
+      <div id="zona"><canvas id="lienzo"></canvas></div>
+      <div id="fotogramas"></div>
+    </main>
+
+    <aside>
+      <h2>Prueba</h2>
+      <canvas id="vista"></canvas>
+      <div class="botones" style="margin: 8px 0">
+        <button id="voltear">Voltear</button>
+        <label>fps <input id="fps" type="number" min="1" max="30" style="width: 56px" /></label>
+      </div>
+      <p class="ayuda">El muñeco de la derecha se ilumina cuando una caja de golpe toca su cuerpo. Arrástralo para acercarlo o alejarlo.</p>
+      <h2>Código</h2>
+      <div class="botones" style="margin-bottom: 6px">
+        <button id="copiar">Copiar código</button>
+        <button id="importar">Importar</button>
+      </div>
+      <textarea id="codigo" spellcheck="false"></textarea>
+    </aside>
+    <script type="module" src="./editor.js"></script>
+  </body>
+</html>

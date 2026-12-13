@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Editor de interfaz</title>
+    <style>
+      * { box-sizing: border-box }
+      body { margin: 0; min-height: 100vh; background: #020617; color: #cbd5e1; font: 13px system-ui, sans-serif; display: grid; grid-template-columns: 200px minmax(0, 1fr) 280px; gap: 14px; padding: 14px }
+      h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #64748b; margin: 16px 0 6px }
+      h2:first-child { margin-top: 0 }
+      button, input, select, textarea { font: inherit; color: inherit; background: #0f172a; border: 1px solid #334155; border-radius: 4px; padding: 3px 6px }
+      button { cursor: pointer }
+      button:hover { border-color: #64748b }
+      button.activa { border-color: #fde047; color: #fde047 }
+      .botones { display: flex; flex-wrap: wrap; gap: 4px; align-items: center }
+      #vista { width: 100%; max-height: calc(100vh - 60px); object-fit: contain; display: block; border-radius: 6px; background: #000; touch-action: none }
+      #capas { display: grid; gap: 2px }
+      #capas div { padding: 3px 6px; border: 1px solid #1e293b; border-radius: 4px; cursor: pointer; display: flex; justify-content: space-between }
+      #capas div.elegida { border-color: #fde047 }
+      #capas span { color: #64748b }
+      .campo { display: grid; grid-template-columns: 70px 1fr; gap: 6px; align-items: center; margin-bottom: 5px }
+      .campo span { color: #64748b }
+      .campo input, .campo select { width: 100%; min-width: 0 }
+      .campo input[type=color] { padding: 0; height: 24px }
+      .xywh { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-bottom: 8px }
+      .xywh input { width: 100%; min-width: 0 }
+      .dato { display: grid; grid-template-columns: 70px 1fr 36px; gap: 6px; align-items: center; margin-bottom: 4px }
+      .dato output { text-align: right; color: #fde047; font-variant-numeric: tabular-nums }
+      input[type=range] { accent-color: #fde047; padding: 0 }
+      textarea { width: 100%; height: 170px; font: 11px ui-monospace, monospace; resize: vertical }
+      .ayuda { color: #64748b; font-size: 12px; line-height: 1.5 }
+      kbd { border: 1px solid #334155; border-radius: 3px; padding: 0 3px }
+    </style>
+  </head>
+  <body>
+    <aside>
+      <h2>Añadir</h2>
+      <div class="botones" id="anadir"></div>
+      <h2>Capas</h2>
+      <div id="capas"></div>
+      <div class="botones" style="margin-top: 6px">
+        <button id="subir" title="Dibujar encima">↑</button>
+        <button id="bajar" title="Dibujar debajo">↓</button>
+        <button id="duplicar" title="Ctrl+D">Duplicar</button>
+        <button id="borrar">Borrar</button>
+      </div>
+      <h2>Pantalla</h2>
+      <div class="botones">
+        <select id="resolucion">
+          <option value="640x360">640 × 360</option>
+          <option value="800x480">800 × 480</option>
+          <option value="960x540">960 × 540</option>
+          <option value="320x180">320 × 180</option>
+        </select>
+        <button id="fondo">Fondo</button>
+      </div>
+      <p class="ayuda" style="margin-top: 14px">Arrastra para mover, la esquina para cambiar el tamaño. <kbd>←↑↓→</kbd> mueven 1 px (con <kbd>Mayús</kbd>, 10). <kbd>Supr</kbd> borra, <kbd>Ctrl</kbd>+<kbd>Z</kbd> deshace.</p>
+    </aside>
+
+    <main>
+      <canvas id="vista"></canvas>
+      <div class="botones" style="margin-top: 8px">
+        <button id="animar">Animar datos</button>
+        <label><input type="checkbox" id="rejilla" checked /> Ajustar a 4 px</label>
+      </div>
+    </main>
+
+    <aside>
+      <h2>Elemento</h2>
+      <div id="propiedades"><p class="ayuda">Elige un elemento.</p></div>
+      <h2>Datos de prueba</h2>
+      <div id="datos"></div>
+      <h2>Código</h2>
+      <div class="botones" style="margin-bottom: 6px">
+        <button id="copiar">Copiar código</button>
+        <button id="importar">Importar</button>
+      </div>
+      <textarea id="codigo" spellcheck="false"></textarea>
+    </aside>
+    <script type="module" src="./editor.js"></script>
+  </body>
+</html>
