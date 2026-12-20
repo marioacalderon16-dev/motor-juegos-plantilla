@@ -2,6 +2,27 @@
 
 Proyecto completo y autónomo para empezar cualquier juego: trae el motor, todas las herramientas y un juego jugable (recoger monedas sin que te pillen los guardias).
 
+## Qué es
+
+Un motor propio para **juegos 2D en el navegador**, escrito en JavaScript sin librerías (solo Vite para desarrollar). Dibuja en un `canvas` y todo está en español: código, comentarios y mensajes de error.
+
+Sirve para juegos como estos:
+
+- **Vista desde arriba** (aventura, laberintos, sigilo, mazmorras): el héroe se mueve en cuatro direcciones por un mapa de casillas.
+- **Plataformas**: saltar, caer y pararse sobre plataformas.
+- **Con algo de narración**: diálogos, cinemáticas, música y sonidos.
+
+El motor trae lo común a casi cualquier juego: el bucle de tiempo, el teclado, las escenas (título, juego, fin), choques, cámara, mapas hechos con letras (`#` muro, `@` héroe…), luces, partículas, pausa al cambiar de pestaña y un inspector para ver qué pasa por dentro.
+
+Las **herramientas** son páginas para crear sin programar (mapas, mazmorras, enemigos, sprites, sonidos, música, cámara, luces, diálogos…). Cada una tiene un botón **Copiar código** que da lo que se pega en el juego.
+
+No es para 3D ni para juegos en red con varios jugadores.
+
+## Qué necesitas
+
+- [Node.js](https://nodejs.org) 20.19 o más nuevo (`node --version`). Con él vienen `npm` y `npx`.
+- Un navegador moderno.
+
 ## Empezar un juego nuevo
 
 **Con degit** (desde cualquier carpeta, sin historial de git):
@@ -89,6 +110,14 @@ Sus datos van a un archivo nuevo en `juego/datos/`; su función se importa de `h
 | Controles de plataformas | `moverPlataformero` de `../../herramientas/controles/plataformero.js` |
 | Interfaz | `dibujarInterfaz` de `../../herramientas/interfaz/interfaz.js` |
 | Curvas | `curva`, `crearRuta`, `recorrer` de `../../herramientas/curvas/curvas.js` |
+
+## Pruebas
+
+```bash
+npm test
+```
+
+Corre las pruebas del motor (`tests/`, con el probador que trae Node). Sirven para comprobar que un cambio en el motor no rompió nada.
 
 ## Publicar
 
