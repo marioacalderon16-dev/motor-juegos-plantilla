@@ -34,6 +34,7 @@ export { enlazar, hud } from './dom.js'
  * En pantallas sin juego (título, menús, fin) llama a m.sinPausa(): ahí la tecla de pausa no pausa.
  * `transicion`: segundos del fundido por defecto al cambiar con ir() (0 = instantáneo).
  * `plugins`: piezas opcionales, p. ej. [mapa(), plataformas(), camara()].
+ * `dibujarPausa`: (lienzo) => … dibuja tu propia pantalla de pausa en lugar de la del motor.
  */
 export function crearMotor({
   canvas,
@@ -43,6 +44,7 @@ export function crearMotor({
   escenas = {},
   inicial,
   teclaPausa = 'KeyP',
+  dibujarPausa,
   transicion = 0,
   plugins = [],
 }) {
@@ -70,7 +72,7 @@ export function crearMotor({
         fallo.set({ error, escena: director.actual.peek()?.nombre })
       }),
     )
-    const { dibujar } = crearRender({ ...bucle, lienzo, mundo, fondo, velo, registros, fallo })
+    const { dibujar } = crearRender({ ...bucle, lienzo, mundo, fondo, velo, registros, fallo, dibujarPausa })
     // La tecla de pausa no actúa en escenas que la desactivan (título, menús…), salvo para reanudar
     if (teclaPausa) entrada.alPulsar(teclaPausa, () => (bucle.pausado.peek() || !director.pila.peek().at(-1)?.sinPausa) && bucle.alternarPausa())
 

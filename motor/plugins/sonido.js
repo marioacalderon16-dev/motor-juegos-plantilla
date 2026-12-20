@@ -16,8 +16,10 @@
  * El navegador no deja sonar nada hasta la primera tecla o clic: el plugin se desbloquea solo.
  * Sin Web Audio (p. ej. en tests), m.sonar no hace nada.
  *
- *   m.audio: { contexto, salida }   para otros plugins (p. ej. «musica»): conectar a `salida` hace
- *   que su sonido respete el volumen general y el silencio (null sin Web Audio)
+ *   m.audio: { contexto, salida, musica } para efectos y música (null sin Web Audio).
+ *   m.volumenEfectos y m.volumenMusica (0..1) se aplican antes del volumen general.
+ *   Un archivo en bucle suena por el canal de música; { musica: false } lo manda a efectos
+ *   (p. ej. un ambiente), y { musica: true } manda ahí uno que no va en bucle.
  */
 
 import { signal, effect, untrack, onCleanup } from '../senales.js'
@@ -38,9 +40,11 @@ export const sonido = ({ archivos = {}, efectos = {}, teclaSilencio = 'KeyM' } =
   instalar({ motor, contexto }) {
     const silencio = signal(false)
     const volumen = signal(0.6)
+    const volumenEfectos = signal(1)
+    const volumenMusica = signal(1)
     const catalogo = { ...EFECTOS, ...efectos }
     const Contexto = globalThis.AudioContext ?? globalThis.webkitAudioContext
-    const api = { silencio, volumen, audio: null, sonar: () => () => {}, silenciar: () => silencio.update((s) => !s) }
+    const api = { silencio, volumen, volumenEfectos, volumenMusica, audio: null, sonar: () => () => {}, silenciar: () => silencio.update((s) => !s) }
     if (teclaSilencio && motor.alPulsar) motor.alPulsar(teclaSilencio, api.silenciar)
 
     // En una escena, m.sonar solo suena mientras la escena está activa
@@ -56,7 +60,14 @@ export const sonido = ({ archivos = {}, efectos = {}, teclaSilencio = 'KeyM' } =
     const audio = new Contexto()
     const maestro = audio.createGain()
     maestro.connect(audio.destination)
-    api.audio = { contexto: audio, salida: maestro }
+    const canal = (nivel) => {
+      const nodo = audio.createGain()
+      nodo.connect(maestro)
+      effect(() => nodo.gain.setTargetAtTime(nivel(), audio.currentTime, 0.012))
+      return nodo
+    }
+    const salida = canal(volumenEfectos)
+    api.audio = { contexto: audio, salida, musica: canal(volumenMusica) }
     effect(() => maestro.gain.setTargetAtTime(silencio() ? 0 : volumen(), audio.currentTime, 0.02))
 
     // Desbloqueo con el primer gesto del usuario
@@ -110,7 +121,7 @@ export const sonido = ({ archivos = {}, efectos = {}, teclaSilencio = 'KeyM' } =
       const envolvente = audio.createGain()
       envolvente.gain.setValueAtTime(v, t)
       envolvente.gain.exponentialRampToValueAtTime(0.001, t + duracion)
-      envolvente.connect(maestro)
+      envolvente.connect(salida)
 
       let fuente
       if (onda === 'ruido') {
@@ -134,13 +145,13 @@ export const sonido = ({ archivos = {}, efectos = {}, teclaSilencio = 'KeyM' } =
       return () => fuente.stop()
     }
 
-    const reproducir = (buffer, { bucle = false, volumen: v = 1 }) => {
+    const reproducir = (buffer, { bucle = false, volumen: v = 1, musica = bucle }) => {
       const fuente = audio.createBufferSource()
       const ganancia = audio.createGain()
       fuente.buffer = buffer
       fuente.loop = bucle
       ganancia.gain.value = v
-      fuente.connect(ganancia).connect(maestro)
+      fuente.connect(ganancia).connect(musica ? api.audio.musica : salida)
       fuente.start()
       if (!bucle) seguir(fuente)
       let detenido = false

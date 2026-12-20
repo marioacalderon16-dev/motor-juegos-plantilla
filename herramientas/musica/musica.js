@@ -1,7 +1,8 @@
 /**
  * Toca una canción del compositor de música con Web Audio (la del plugin «sonido»).
  *   const parar = tocarMusica(m.audio, CANCION)        // en bucle; parar() la corta
- *   m.audio es { contexto, salida }: así respeta el volumen general y el silencio (M)
+ *   m.audio es { contexto, salida, musica }: suena por el canal de música (m.volumenMusica),
+ *   y así respeta también el volumen general y el silencio (M). Sin `musica`, usa `salida`.
  *
  * CANCION = { bpm, pasos, pistas: [{ nombre, instrumento, volumen, notas: [{ paso, nota, largo }] }] }
  *   Cada paso es una semicorchea. `nota` es MIDI (60 = do central); en la batería 0 bombo, 1 caja, 2 charles.
@@ -59,6 +60,7 @@ export function tocarNota(audio, instrumento, nota, cuando, duracion, volumen = 
 export function tocarMusica(audio, cancion, { bucle = true, alPaso } = {}) {
   if (!audio) return () => {}
   const ctx = audio.contexto
+  if (audio.musica) audio = { contexto: ctx, salida: audio.musica }
   const dur = 60 / cancion.bpm / 4
   let paso = 0
   let siguiente = ctx.currentTime + 0.05

@@ -22,7 +22,7 @@
 import { onCleanup } from './senales.js'
 import { dibujarFallo } from './errores.js'
 
-export function crearRender({ lienzo, mundo, tiempo, pausado, cadaFotograma, fondo, velo, registros, fallo }) {
+export function crearRender({ lienzo, mundo, tiempo, pausado, cadaFotograma, fondo, velo, registros, fallo, dibujarPausa }) {
   const capas = { debajo: new Set(), mundo: new Set(), encima: new Set() }
 
   const oculta = (e) => e.parpadeo && e.tiempos?.[e.parpadeo] > 0 && Math.floor(tiempo.peek() * 10) % 2 === 0
@@ -180,6 +180,7 @@ export function crearRender({ lienzo, mundo, tiempo, pausado, cadaFotograma, fon
     registros.dibujosEncima.forEach((fn) => fn())
     if (velo.peek()) lienzo.rect(0, 0, lienzo.ancho, lienzo.alto, '#000', { opacidad: velo.peek() })
     if (pausado.peek()) {
+      if (dibujarPausa) return dibujarPausa(lienzo)
       lienzo.rect(0, 0, lienzo.ancho, lienzo.alto, '#000', { opacidad: 0.55 })
       lienzo.titulo('PAUSA', lienzo.alto / 2, { tamano: 40 })
     }
