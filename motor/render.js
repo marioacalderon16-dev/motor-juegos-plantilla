@@ -40,6 +40,7 @@ export function crearRender({ lienzo, mundo, tiempo, pausado, cadaFotograma, fon
     else if (forma === 'poligono') lienzo.forma(x, y, a.puntos.map(([px, py]) => [px * r, py * r]), a.color, opciones)
     else lienzo.circulo(x, y, r, a.color, opciones)
 
+    if (!a.detalle?.length) return
     // El detalle se voltea con `mira` y gira con la entidad
     const mira = e.mira ?? 1
     const [sen, cos] = [Math.sin(opciones.giro), Math.cos(opciones.giro)]
@@ -64,14 +65,97 @@ export function crearRender({ lienzo, mundo, tiempo, pausado, cadaFotograma, fon
   // Por capa y, dentro de la capa, por altura
   const enOrden = (a, b) => (a.capa ?? 0) - (b.capa ?? 0) || (a.pos?.y ?? 0) - (b.pos?.y ?? 0)
 
+  // Solo recortamos formas de extensión conocida. Los dibujos propios, plugins,
+  // detalles y sombras pueden verse aunque el centro esté lejos de la cámara.
+  const hexadecimal = /^#(?:[a-f0-9]{3,4}|[a-f0-9]{6}|[a-f0-9]{8})$/i
+  const simple = (e) => {
+    const a = e.apariencia
+    if (!a || e.dibujo || a.detalle?.length || e.giro || e.vidaMax) return false
+    if (a.forma && a.forma !== 'circulo' && a.forma !== 'caja') return false
+    for (const [componente] of registros.dibujantes) if (e[componente]) return false
+    return true
+  }
+  const radio = (e) => e.radio ?? (e.caja ? Math.min(e.caja.ancho, e.caja.alto) / 2 : 4)
+  const esCaja = (e) => e.apariencia.forma ? e.apariencia.forma === 'caja' : !!e.caja
+
+  // Reutilizar el orden mientras no cambien la lista visible, las capas ni las alturas.
+  // Al reordenar, partir del orden de creación para resolver empates de forma estable.
+  const visibles = [], alturas = [], niveles = [], ordenadas = []
+  const preparar = (x, y) => {
+    let n = 0
+    let cambio = false
+    for (const e of mundo.entidades.peek()) {
+      if (!e.pos || oculta(e)) continue
+      if (!e.sombra && simple(e)) {
+        const caja = esCaja(e) && e.caja
+        const rx = caja ? caja.ancho / 2 : radio(e)
+        const ry = caja ? caja.alto / 2 : rx
+        if (e.pos.x + rx < x || e.pos.x - rx > x + lienzo.ancho ||
+            e.pos.y + ry < y || e.pos.y - ry > y + lienzo.alto) continue
+      }
+      const nivel = e.capa ?? 0
+      if (visibles[n] !== e || alturas[n] !== e.pos.y || niveles[n] !== nivel) {
+        cambio = true
+        visibles[n] = e
+        alturas[n] = e.pos.y
+        niveles[n] = nivel
+      }
+      n++
+    }
+    if (!cambio && n === ordenadas.length) return
+    visibles.length = alturas.length = niveles.length = ordenadas.length = n
+    let ordenPrevioValido = true
+    for (let i = 0; i < n; i++) {
+      ordenadas[i] = visibles[i]
+      if (ordenPrevioValido && i && enOrden(visibles[i - 1], visibles[i]) > 0) ordenPrevioValido = false
+    }
+    if (!ordenPrevioValido) ordenadas.sort(enOrden)
+  }
+
   const dibujarEntidad = (e) => {
-    if (!e.pos || oculta(e)) return
     const opciones = { giro: e.giro ?? 0, opacidad: e.vidaMax ? Math.max(0, e.vida / e.vidaMax) : 1 }
     if (e.dibujo) return e.dibujo(lienzo, e, { ...opciones, t: tiempo.peek() })
     for (const [componente, dibujar] of registros.dibujantes) {
       if (e[componente]) return dibujar(e, opciones)
     }
     if (e.apariencia) dibujarForma(e, opciones)
+  }
+
+  // Compartir el estado del lienzo entre formas consecutivas sin agrupar por
+  // color ni fundir trazados: las transparencias y los solapes conservan su orden.
+  const pintar = () => {
+    const { ctx } = lienzo
+    let lote = false
+    let color
+    try {
+      for (const e of ordenadas) {
+        if (!simple(e) || !hexadecimal.test(e.apariencia.color)) {
+          if (lote) ctx.restore()
+          lote = false
+          dibujarEntidad(e)
+          continue
+        }
+        if (!lote) {
+          ctx.save()
+          lote = true
+          ctx.globalAlpha = 1
+          color = null
+        }
+        if (color !== e.apariencia.color) ctx.fillStyle = color = e.apariencia.color
+        const { x, y } = e.pos
+        if (esCaja(e)) {
+          const w = e.caja?.ancho ?? radio(e) * 2
+          const h = e.caja?.alto ?? radio(e) * 2
+          ctx.fillRect(x - w / 2, y - h / 2, w, h)
+        } else {
+          ctx.beginPath()
+          ctx.arc(x, y, radio(e), 0, Math.PI * 2)
+          ctx.fill()
+        }
+      }
+    } finally {
+      if (lote) ctx.restore()
+    }
   }
 
   cadaFotograma(() => {
@@ -85,9 +169,9 @@ export function crearRender({ lienzo, mundo, tiempo, pausado, cadaFotograma, fon
       lienzo.ctx.save()
       lienzo.ctx.translate(-Math.round(vista.x), -Math.round(vista.y))
       registros.dibujosMundo.forEach((fn) => fn(vista))
-      const entidades = mundo.entidades.peek().toSorted(enOrden)
-      for (const e of entidades) if (e.sombra && e.pos && !oculta(e)) sombra(e)
-      entidades.forEach(dibujarEntidad)
+      preparar(Math.round(vista.x), Math.round(vista.y))
+      for (const e of ordenadas) if (e.sombra) sombra(e)
+      pintar()
       capas.mundo.forEach((fn) => fn())
       lienzo.ctx.restore()
     }

@@ -54,7 +54,16 @@ const vaciar = () => {
       }
       const lista = [...pendientes]
       pendientes.clear()
-      for (const efecto of lista) if (efecto.cambio()) efecto.ejecutar()
+      for (const efecto of lista) {
+        if (!efecto.vivo) continue
+        try {
+          if (!efecto.cambio()) continue
+        } catch (error) {
+          alFallarEffect(error)
+          continue
+        }
+        efecto.ejecutar()
+      }
     }
   } finally {
     profundidadLote--
@@ -104,10 +113,11 @@ export function computed(fn, { igual = Object.is } = {}) {
     valor: undefined,
     version: 0,
     sucio: true,
+    fallo: false,
     subs: new Set(),
     deps: new Set(),
     marcar() {
-      if (this.sucio) return
+      if (this.sucio && !this.fallo) return
       this.sucio = true
       notificar(this.subs)
     },
@@ -124,14 +134,22 @@ export function computed(fn, { igual = Object.is } = {}) {
         nodo.version++
       }
       nodo.sucio = false
+      nodo.fallo = false
+    } catch (error) {
+      // Sigue pendiente, pero el próximo cambio debe avisar a los suscriptores.
+      nodo.fallo = true
+      throw error
     } finally {
       observador = previo
     }
   }
   nodo.actualizar = actualizar
   const leer = () => {
-    actualizar()
-    rastrear(nodo)
+    try {
+      actualizar()
+    } finally {
+      rastrear(nodo)
+    }
     return nodo.valor
   }
   leer.peek = () => {

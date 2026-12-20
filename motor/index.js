@@ -75,7 +75,17 @@ export function crearMotor({
     if (teclaPausa) entrada.alPulsar(teclaPausa, () => (bucle.pausado.peek() || !director.pila.peek().at(-1)?.sinPausa) && bucle.alternarPausa())
 
     // Pestaña oculta → pausa (y se reanuda al volver)
-    const visibilidad = () => bucle.pausado.set(document.hidden)
+    let pausaAutomatica = false
+    const visibilidad = () => {
+      if (document.hidden && !bucle.pausado.peek()) {
+        pausaAutomatica = true
+        bucle.pausado.set(true)
+      } else if (!document.hidden && pausaAutomatica) {
+        pausaAutomatica = false
+        bucle.pausado.set(false)
+      }
+    }
+    visibilidad()
     document.addEventListener('visibilitychange', visibilidad)
     onCleanup(() => document.removeEventListener('visibilitychange', visibilidad))
     onCleanup(() => bucle.detener())

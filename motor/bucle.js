@@ -30,15 +30,17 @@ export function crearBucle({
   let acumulado = 0
   let ultimo = 0
   let idFrame = 0
+  let ciclo = 0
   let n = 0
   let framesFps = 0
   let tiempoFps = 0
 
   const simular = (segundos) => {
+    const inicio = ciclo
     acumulado += segundos
     while (acumulado >= dt) {
-      // Con velocidad 0 (p. ej. un error congeló el juego a mitad) no se dan más pasos
-      if (!velocidad.peek()) return (acumulado = 0)
+      // Un sistema puede detener o pausar el bucle durante el paso anterior.
+      if (inicio !== ciclo || pausado.peek() || !velocidad.peek()) return (acumulado = 0)
       acumulado -= dt
       n++
       lote(() => {
@@ -54,6 +56,7 @@ export function crearBucle({
   }
 
   const vuelta = (t) => {
+    const inicio = ciclo
     const delta = Math.min((t - ultimo) / 1000, maxDelta)
     ultimo = t
     avanzar(delta)
@@ -64,7 +67,7 @@ export function crearBucle({
       fps.set(Math.round(framesFps / tiempoFps))
       framesFps = tiempoFps = 0
     }
-    idFrame = raf(vuelta)
+    if (inicio === ciclo && corriendo.peek()) idFrame = raf(vuelta)
   }
 
   const iniciar = () => {
@@ -76,6 +79,7 @@ export function crearBucle({
 
   const detener = () => {
     if (!corriendo.peek()) return
+    ciclo++
     caf(idFrame)
     corriendo.set(false)
   }

@@ -69,30 +69,28 @@ export function moverConMapa(e, dt, mapa, solidos = [], bloqueantes = []) {
 
   const vx = e.vel.x + (e.empuje?.x ?? 0)
   const vy = e.vel.y + (e.empuje?.y ?? 0)
-  // ¿Se solapa con b? (solo cuenta si va hacia ella: así se puede salir si ya estaba dentro)
-  const solapa = (b) => b !== e && !b.eliminada && Math.abs(e.pos.x - b.pos.x) < mw + b.caja.ancho / 2 && Math.abs(e.pos.y - b.pos.y) < mh + b.caja.alto / 2
-
-  // Eje X
+  // Visitar las casillas que cruza el borde delantero, en orden de movimiento.
+  const borde = (pos, mitad, sentido) => Math.floor((pos + sentido * mitad - (sentido > 0 ? 0.001 : 0)) / tam)
+  const xAntes = e.pos.x
   e.pos.x += vx * dt
   const [f0, f1] = rango(e.pos.y - mh, e.pos.y + mh)
-  const [c0, c1] = rango(e.pos.x - mw, e.pos.x + mw)
-  for (let f = f0; f <= f1; f++) {
-    if (vx > 0 && mapa.esSolida(c1, f)) {
-      e.pos.x = c1 * tam - mw
-      contacto.derecha = true
-    } else if (vx < 0 && mapa.esSolida(c0, f)) {
-      e.pos.x = (c0 + 1) * tam + mw
-      contacto.izquierda = true
+  const sx = Math.sign(vx)
+  const finX = borde(e.pos.x, mw, sx)
+  for (let c = borde(xAntes, mw, sx); sx && (finX - c) * sx >= 0; c += sx) {
+    for (let f = f0; f <= f1; f++) {
+      if (!mapa.esSolida(c, f)) continue
+      e.pos.x = sx > 0 ? c * tam - mw : (c + 1) * tam + mw
+      contacto[sx > 0 ? 'derecha' : 'izquierda'] = true
+      break
     }
+    if (contacto.derecha || contacto.izquierda) break
   }
   for (const b of bloqueantes) {
-    if (!solapa(b)) continue
-    if (vx > 0 && b.pos.x > e.pos.x) {
-      e.pos.x = b.pos.x - b.caja.ancho / 2 - mw
-      contacto.derecha = true
-    } else if (vx < 0 && b.pos.x < e.pos.x) {
-      e.pos.x = b.pos.x + b.caja.ancho / 2 + mw
-      contacto.izquierda = true
+    if (b === e || b.eliminada || b.bloquea === false || Math.abs(e.pos.y - b.pos.y) >= mh + b.caja.alto / 2) continue
+    const limite = b.pos.x - sx * (b.caja.ancho / 2 + mw)
+    if ((b.pos.x - xAntes) * sx > 0 && (e.pos.x - limite) * sx > 0) {
+      e.pos.x = limite
+      contacto[sx > 0 ? 'derecha' : 'izquierda'] = true
     }
   }
   if (contacto.derecha || contacto.izquierda) {
@@ -101,47 +99,50 @@ export function moverConMapa(e, dt, mapa, solidos = [], bloqueantes = []) {
   }
 
   // Eje Y
-  const pieAntes = e.pos.y + mh
+  const yAntes = e.pos.y
+  const pieAntes = yAntes + mh
   e.pos.y += vy * dt
   const [d0, d1] = rango(e.pos.x - mw, e.pos.x + mw)
-  const [g0, g1] = rango(e.pos.y - mh, e.pos.y + mh)
-  for (let c = d0; c <= d1; c++) {
-    const pisaPlataforma = mapa.esPlataforma(c, g1) && pieAntes <= g1 * tam + 0.001
-    if (vy > 0 && (mapa.esSolida(c, g1) || pisaPlataforma)) {
-      e.pos.y = g1 * tam - mh
-      contacto.suelo = true
-    } else if (vy < 0 && mapa.esSolida(c, g0)) {
-      e.pos.y = (g0 + 1) * tam + mh
+  const sy = Math.sign(vy)
+  const finY = borde(e.pos.y, mh, sy)
+  for (let f = borde(yAntes, mh, sy); sy && (finY - f) * sy >= 0; f += sy) {
+    for (let c = d0; c <= d1; c++) {
+      const pisaPlataforma = sy > 0 && mapa.esPlataforma(c, f) && pieAntes <= f * tam + 0.001
+      if (!mapa.esSolida(c, f) && !pisaPlataforma) continue
+      if (sy > 0) {
+        e.pos.y = f * tam - mh
+        contacto.suelo = true
+        break
+      }
+      e.pos.y = (f + 1) * tam + mh
       contacto.techo = true
-      // La casilla golpeada es la más centrada sobre la cabeza
       const distancia = Math.abs((c + 0.5) * tam - e.pos.x)
-      if (!contacto.techoEn || distancia < contacto.techoEn.distancia) contacto.techoEn = { c, f: g0, distancia }
+      if (!contacto.techoEn || distancia < contacto.techoEn.distancia) contacto.techoEn = { c, f, distancia }
     }
+    if (contacto.suelo || contacto.techo) break
   }
 
   for (const b of bloqueantes) {
-    if (!solapa(b)) continue
-    if (vy > 0 && b.pos.y > e.pos.y) {
-      e.pos.y = b.pos.y - b.caja.alto / 2 - mh
-      contacto.suelo = true
-    } else if (vy < 0 && b.pos.y < e.pos.y) {
-      e.pos.y = b.pos.y + b.caja.alto / 2 + mh
-      contacto.techo = true
+    if (b === e || b.eliminada || b.bloquea === false || Math.abs(e.pos.x - b.pos.x) >= mw + b.caja.ancho / 2) continue
+    const limite = b.pos.y - sy * (b.caja.alto / 2 + mh)
+    if ((b.pos.y - yAntes) * sy > 0 && (e.pos.y - limite) * sy > 0) {
+      e.pos.y = limite
+      contacto[sy > 0 ? 'suelo' : 'techo'] = true
+      delete contacto.techoEn
     }
   }
 
   // Plataformas sólidas (entidades): solo se pisan desde arriba
   e.sobre = null
-  if (vy >= 0 && !contacto.suelo) {
+  if (vy >= 0) {
     for (const p of solidos) {
-      if (p === e || p.eliminada) continue
+      if (p === e || p.eliminada || p.solido === false) continue
       const arriba = p.pos.y - p.caja.alto / 2
       const solapa = e.pos.x + mw > p.pos.x - p.caja.ancho / 2 && e.pos.x - mw < p.pos.x + p.caja.ancho / 2
       if (solapa && pieAntes <= arriba + 0.5 && e.pos.y + mh >= arriba) {
         e.pos.y = arriba - mh
         contacto.suelo = true
         e.sobre = p
-        break
       }
     }
   }
@@ -174,7 +175,7 @@ export const mapa = () => ({
     sistema('fisica', (dt) => {
       const pasajeros = mundo.consulta('caja', 'vel').peek()
       for (const p of solidos.peek()) {
-        if (!p.vel) continue
+        if (!p.solido || !p.vel) continue
         const dx = p.vel.x * dt
         const dy = p.vel.y * dt
         p.pos.x += dx
