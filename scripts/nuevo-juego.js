@@ -2,7 +2,7 @@
  * npm run nuevo-juego -- nombre ["Título del juego"]
  *
  * Copia esta plantilla en ../<nombre> (al lado de la plantilla) y pone el nombre y el título en
- * package.json, la portada, juego/index.html, juego/config.js y LEEME.md.
+ * package.json, la portada, juego/index.html, juego/config.js y README.md.
  * La copia es el juego: no lleva este script. Nunca sobrescribe nada.
  */
 
@@ -40,7 +40,7 @@ writeFileSync(resolve(carpeta, 'package.json'), JSON.stringify(paquete, null, 2)
 cambiar('index.html', [['<title>Plantilla</title>', `<title>${html(titulo)}</title>`], ['<h1 id="titulo">Plantilla</h1>', `<h1 id="titulo">${html(titulo)}</h1>`]])
 cambiar('juego/index.html', [['<title>Plantilla</title>', `<title>${html(titulo)}</title>`]])
 cambiar('juego/config.js', [["export const TITULO = 'Plantilla'", `export const TITULO = ${js(titulo)}`]])
-cambiar('LEEME.md', [['# Plantilla de juego', `# ${titulo}`]])
+cambiar('README.md', [['# Plantilla de juego', `# ${titulo}`]])
 
 console.log(`Creado ${carpeta}
 

@@ -19,7 +19,7 @@ npm run dev
 npm run nuevo-juego -- mi-juego "Mi juego"
 ```
 
-Crea la carpeta `../mi-juego` (al lado de `plantilla/`) con una copia de la plantilla y pone el nombre y el título en `package.json`, la portada, `juego/index.html`, `juego/config.js` y este LEEME. Después:
+Crea la carpeta `../mi-juego` (al lado de `plantilla/`) con una copia de la plantilla y pone el nombre y el título en `package.json`, la portada, `juego/index.html`, `juego/config.js` y este README. Después:
 
 ```bash
 cd ../mi-juego
